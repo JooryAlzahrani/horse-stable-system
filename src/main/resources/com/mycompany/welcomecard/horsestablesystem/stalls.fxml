@@ -73,6 +73,7 @@
                   <TableColumn fx:id="numberCol" text="Number" prefWidth="90" />
                   <TableColumn fx:id="capacityCol" text="Capacity" prefWidth="90" />
                   <TableColumn fx:id="locationCol" text="Location" prefWidth="140" />
+                  <TableColumn fx:id="horsesCol" text="Horses" prefWidth="80" />
                </columns>
                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY" /></columnResizePolicy>
             </TableView>
