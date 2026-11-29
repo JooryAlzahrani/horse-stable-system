@@ -1,11 +1,11 @@
 package com.mycompany.welcomecard.horsestablesystem.controller;
 
 import com.mycompany.welcomecard.horsestablesystem.App;
+import com.mycompany.welcomecard.horsestablesystem.data.DataStore;
 import com.mycompany.welcomecard.horsestablesystem.model.Owner;
 
 import java.io.IOException;
 import java.util.Locale;
-import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
@@ -53,11 +53,10 @@ public class OwnerController {
     @FXML
     private TableColumn<Owner, String> addressCol;
 
-    // Temporary list for CRUD operations
-    private final ObservableList<Owner> owners =
-            FXCollections.observableArrayList();
+    // Shared data (kept between screens and saved to file)
+    private final DataStore store = DataStore.getInstance();
 
-    private int nextID = 1;
+    private final ObservableList<Owner> owners = store.getOwners();
 
 
     // Initialize the interface
@@ -117,7 +116,7 @@ public class OwnerController {
         }
 
         Owner owner = new Owner(
-                nextID++,
+                store.nextOwnerId(),
                 nameField.getText().trim(),
                 phoneField.getText().trim(),
                 emailField.getText().trim(),
@@ -200,6 +199,18 @@ public class OwnerController {
 
             showAlert(Alert.AlertType.WARNING,
                     "Warning", "Please select an owner first.");
+
+            return;
+        }
+
+        // An owner who still has horses cannot be deleted
+        long horseCount = store.horsesOfOwner(selected.getOwnerId());
+        if (horseCount > 0) {
+
+            showAlert(Alert.AlertType.WARNING,
+                    "Cannot Delete",
+                    selected.getName() + " still owns " + horseCount
+                    + " horse(s). Reassign or delete them first.");
 
             return;
         }

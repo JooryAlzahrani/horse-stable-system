@@ -1,7 +1,11 @@
 package com.mycompany.welcomecard.horsestablesystem.controller;
 
 import com.mycompany.welcomecard.horsestablesystem.App;
+import com.mycompany.welcomecard.horsestablesystem.data.DataStore;
+import com.mycompany.welcomecard.horsestablesystem.model.Horse;
 import java.io.IOException;
+import java.util.Comparator;
+import java.util.stream.Collectors;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
@@ -31,11 +35,22 @@ public class DashboardController {
     private void initialize() {
         welcomeLabel.setText("Welcome back!");
 
-        // Statistics will be connected to actual data later
-        horseCountLabel.setText("—");
-        ownerCountLabel.setText("—");
-        stallCountLabel.setText("—");
-        freeStallLabel.setText("—");
+        // Statistics from the shared data
+        DataStore store = DataStore.getInstance();
+
+        horseCountLabel.setText(String.valueOf(store.getHorses().size()));
+        ownerCountLabel.setText(String.valueOf(store.getOwners().size()));
+        stallCountLabel.setText(String.valueOf(store.getStalls().size()));
+        freeStallLabel.setText(String.valueOf(store.freeStallCount()));
+
+        // Last 5 horses added (highest IDs first)
+        recentList.getItems().setAll(store.getHorses().stream()
+                .sorted(Comparator.comparingInt(Horse::getHorseID).reversed())
+                .limit(5)
+                .map(h -> h.getName() + "  •  " + h.getBreed()
+                        + "  •  Stall " + store.stallNumber(h.getStallID())
+                        + "  •  Owner: " + store.ownerName(h.getOwnerID()))
+                .collect(Collectors.toList()));
     }
 
     @FXML

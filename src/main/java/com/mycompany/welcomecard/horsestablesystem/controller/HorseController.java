@@ -1,17 +1,21 @@
 package com.mycompany.welcomecard.horsestablesystem.controller;
 
 import com.mycompany.welcomecard.horsestablesystem.App;
+import com.mycompany.welcomecard.horsestablesystem.data.DataStore;
 import com.mycompany.welcomecard.horsestablesystem.model.Horse;
+import com.mycompany.welcomecard.horsestablesystem.model.Owner;
+import com.mycompany.welcomecard.horsestablesystem.model.Stall;
 
 import java.io.IOException;
 import java.util.Locale;
-import javafx.collections.FXCollections;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.util.StringConverter;
 
 public class HorseController {
 
@@ -35,10 +39,10 @@ public class HorseController {
     private ToggleGroup genderGroup;
 
     @FXML
-    private ComboBox<Integer> ownerCombo;
+    private ComboBox<Owner> ownerCombo;
 
     @FXML
-    private ComboBox<Integer> stallCombo;
+    private ComboBox<Stall> stallCombo;
 
     @FXML
     private TextField searchField;
@@ -66,16 +70,15 @@ public class HorseController {
     private TableColumn<Horse, String> genderCol;
 
     @FXML
-    private TableColumn<Horse, Integer> ownerCol;
+    private TableColumn<Horse, String> ownerCol;
 
     @FXML
-    private TableColumn<Horse, Integer> stallCol;
+    private TableColumn<Horse, String> stallCol;
 
-    // Temporary list for CRUD operations
-    private final ObservableList<Horse> horses =
-            FXCollections.observableArrayList();
+    // Shared data (kept between screens and saved to file)
+    private final DataStore store = DataStore.getInstance();
 
-    private int nextID = 1;
+    private final ObservableList<Horse> horses = store.getHorses();
 
     // Initialize the interface
     @FXML
@@ -90,8 +93,36 @@ public class HorseController {
                 "Other"
         );
 
-        // Owner and stall data will be connected
-        // during final integration.
+        // Owner and stall combo boxes use the real data
+        ownerCombo.setItems(store.getOwners());
+        ownerCombo.setConverter(new StringConverter<Owner>() {
+            @Override
+            public String toString(Owner owner) {
+                return owner == null ? ""
+                        : owner.getOwnerId() + " - " + owner.getName();
+            }
+
+            @Override
+            public Owner fromString(String text) {
+                return null;
+            }
+        });
+
+        stallCombo.setItems(store.getStalls());
+        stallCombo.setConverter(new StringConverter<Stall>() {
+            @Override
+            public String toString(Stall stall) {
+                return stall == null ? ""
+                        : stall.getStallNumber() + "  ("
+                        + store.horsesInStall(stall.getStallID()) + "/"
+                        + stall.getCapacity() + ")";
+            }
+
+            @Override
+            public Stall fromString(String text) {
+                return null;
+            }
+        });
 
         idCol.setCellValueFactory(
                 new PropertyValueFactory<>("horseID"));
@@ -108,11 +139,12 @@ public class HorseController {
         genderCol.setCellValueFactory(
                 new PropertyValueFactory<>("gender"));
 
-        ownerCol.setCellValueFactory(
-                new PropertyValueFactory<>("ownerID"));
+        // Show owner name and stall number instead of IDs
+        ownerCol.setCellValueFactory(cell -> new SimpleStringProperty(
+                store.ownerName(cell.getValue().getOwnerID())));
 
-        stallCol.setCellValueFactory(
-                new PropertyValueFactory<>("stallID"));
+        stallCol.setCellValueFactory(cell -> new SimpleStringProperty(
+                store.stallNumber(cell.getValue().getStallID())));
 
         // Search functionality
         FilteredList<Horse> filteredHorses =
@@ -151,14 +183,25 @@ public class HorseController {
             return;
         }
 
+        // Stall capacity check
+        if (!store.hasFreeSpace(stallCombo.getValue())) {
+
+            showAlert(Alert.AlertType.WARNING,
+                    "Stall Full",
+                    "Stall " + stallCombo.getValue().getStallNumber()
+                    + " is full. Please choose another stall.");
+
+            return;
+        }
+
         Horse horse = new Horse(
-                nextID++,
+                store.nextHorseId(),
                 nameField.getText().trim(),
                 breedCombo.getValue(),
                 Integer.parseInt(ageField.getText().trim()),
                 getGender(),
-                ownerCombo.getValue(),
-                stallCombo.getValue()
+                ownerCombo.getValue().getOwnerId(),
+                stallCombo.getValue().getStallID()
         );
 
         horses.add(horse);
@@ -190,8 +233,10 @@ public class HorseController {
             femaleRadio.setSelected(true);
         }
 
-        ownerCombo.setValue(selected.getOwnerID());
-        stallCombo.setValue(selected.getStallID());
+        ownerCombo.setValue(
+                store.findOwner(selected.getOwnerID()).orElse(null));
+        stallCombo.setValue(
+                store.findStall(selected.getStallID()).orElse(null));
     }
 
     // UPDATE: Modify a horse
@@ -213,14 +258,27 @@ public class HorseController {
             return;
         }
 
+        // Stall capacity check (only when moving to another stall)
+        Stall chosenStall = stallCombo.getValue();
+        if (chosenStall.getStallID() != selected.getStallID()
+                && !store.hasFreeSpace(chosenStall)) {
+
+            showAlert(Alert.AlertType.WARNING,
+                    "Stall Full",
+                    "Stall " + chosenStall.getStallNumber()
+                    + " is full. Please choose another stall.");
+
+            return;
+        }
+
         Horse updatedHorse = new Horse(
                 selected.getHorseID(),
                 nameField.getText().trim(),
                 breedCombo.getValue(),
                 Integer.parseInt(ageField.getText().trim()),
                 getGender(),
-                ownerCombo.getValue(),
-                stallCombo.getValue()
+                ownerCombo.getValue().getOwnerId(),
+                stallCombo.getValue().getStallID()
         );
 
         int index = horses.indexOf(selected);
