@@ -1,0 +1,110 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class Horse {
+  -horseID : int
+  -name : String
+  -breed : String
+  -age : int
+  -gender : String
+  -ownerID : int
+  -stallID : int
+}
+
+class Owner {
+  -ownerID : int
+  -name : String
+  -phone : String
+  -email : String
+  -address : String
+}
+
+class Stall {
+  -stallID : int
+  -stallNumber : String
+  -capacity : int
+  -location : String
+}
+
+class DataStore {
+  -horses : ObservableList<Horse>
+  -owners : ObservableList<Owner>
+  -stalls : ObservableList<Stall>
+  +getInstance() : DataStore
+  +load() : void
+  +save() : void
+}
+
+class LoginController {
+  -usernameField : TextField
+  -passwordField : PasswordField
+  -errorLabel : Label
+}
+
+class DashboardController {
+  -welcomeLabel : Label
+  -horseCountLabel : Label
+  -ownerCountLabel : Label
+  -stallCountLabel : Label
+  -freeStallLabel : Label
+  -recentList : ListView<String>
+}
+
+class HorseController {
+  -nameField : TextField
+  -breedCombo : ComboBox<String>
+  -ageField : TextField
+  -maleRadio : RadioButton
+  -femaleRadio : RadioButton
+  -genderGroup : ToggleGroup
+  -ownerCombo : ComboBox<Owner>
+  -stallCombo : ComboBox<Stall>
+  -searchField : TextField
+  -statusLabel : Label
+  -horseTable : TableView<Horse>
+  -store : DataStore
+}
+
+class OwnerController {
+  -nameField : TextField
+  -phoneField : TextField
+  -emailField : TextField
+  -addressArea : TextArea
+  -searchField : TextField
+  -statusLabel : Label
+  -ownerTable : TableView<Owner>
+  -store : DataStore
+}
+
+class StallController {
+  -numberField : TextField
+  -capacityField : TextField
+  -locationCombo : ComboBox<String>
+  -addButton : Button
+  -updateButton : Button
+  -deleteButton : Button
+  -searchField : TextField
+  -statusLabel : Label
+  -stallTable : TableView<Stall>
+  -store : DataStore
+}
+
+class ReportController {
+  -reportCombo : ComboBox<String>
+  -reportArea : TextArea
+  -store : DataStore
+}
+
+Owner "1" -- "*" Horse
+Stall "1" -- "*" Horse
+
+DataStore o-- "*" Horse
+DataStore o-- "*" Owner
+DataStore o-- "*" Stall
+
+HorseController --> DataStore
+OwnerController --> DataStore
+StallController --> DataStore
+ReportController --> DataStore
+DashboardController ..> DataStore
+@enduml
