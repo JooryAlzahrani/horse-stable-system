@@ -42,6 +42,7 @@
       <VBox spacing="20.0">
          <children>
             <Label fx:id="welcomeLabel" text="Welcome back!" styleClass="section-title" />
+            <!-- Statistics cards updated by DashboardController -->
             <HBox spacing="20.0">
                <children>
             <VBox alignment="CENTER" spacing="4.0" styleClass="stat-card" HBox.hgrow="ALWAYS">
@@ -74,6 +75,7 @@
             </VBox>
                </children>
             </HBox>
+            <!-- Display recently added horses -->
             <VBox spacing="10.0" styleClass="card" VBox.vgrow="ALWAYS">
                <children>
                   <Label text="Recently added horses" styleClass="section-title" />

@@ -41,6 +41,7 @@
    <center>
       <HBox spacing="20.0">
          <children>
+             <!-- Horse information input form -->
             <GridPane hgap="10.0" vgap="10.0" styleClass="card" prefWidth="300.0" minWidth="300.0" alignment="TOP_LEFT">
                <columnConstraints>
                   <ColumnConstraints minWidth="70.0" />
@@ -64,6 +65,7 @@
                   <ComboBox fx:id="ownerCombo" promptText="Select owner" GridPane.columnIndex="1" GridPane.rowIndex="4" maxWidth="Infinity" />
                   <Label text="Stall" GridPane.rowIndex="5" />
                   <ComboBox fx:id="stallCombo" promptText="Select stall" GridPane.columnIndex="1" GridPane.rowIndex="5" maxWidth="Infinity" />
+                  <!-- CRUD and clear buttons connected to HorseController -->
                   <HBox spacing="10.0" GridPane.columnSpan="2" GridPane.rowIndex="6">
                      <children>
                         <Button fx:id="addButton" text="Add"
@@ -90,6 +92,7 @@
                </children>
                <padding><Insets top="16.0" right="16.0" bottom="16.0" left="16.0" /></padding>
             </GridPane>
+            <!-- Horse search, records table, and row selection -->
             <VBox spacing="10.0" HBox.hgrow="ALWAYS">
                <children>
                   <TextField fx:id="searchField" promptText="🔍  Search horses by name or breed..." styleClass="search-field" />

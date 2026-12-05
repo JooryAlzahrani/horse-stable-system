@@ -9,12 +9,16 @@ package com.mycompany.welcomecard.horsestablesystem.model;
  * @author Joory
  */
 public class Owner {
+
+// attributes 
    
     private int ownerID;
     private String name;
     private String phone;
     private String email;
     private String address;
+
+// contructors 
     
     public Owner(){}
     
@@ -27,7 +31,7 @@ public class Owner {
         this.address = address;
     }
 
-
+// getters and setters for each attribute
     public int getOwnerId() {
         return ownerID;
     }
