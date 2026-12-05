@@ -9,6 +9,8 @@ package com.mycompany.welcomecard.horsestablesystem.model;
  * @author Joory 
  */
 public class Stall {
+
+    // attributes
     
     private int stallID;
     private String stallNumber;
