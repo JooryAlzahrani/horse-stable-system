@@ -19,7 +19,7 @@ import javafx.util.StringConverter;
 
 public class HorseController {
 
-    // Form components
+    
     @FXML
     private TextField nameField;
 
@@ -50,7 +50,7 @@ public class HorseController {
     @FXML
     private Label statusLabel;
 
-    // Table components
+    
     @FXML
     private TableView<Horse> horseTable;
 
@@ -75,12 +75,12 @@ public class HorseController {
     @FXML
     private TableColumn<Horse, String> stallCol;
 
-    // Shared data (kept between screens and saved to file)
+    
     private final DataStore store = DataStore.getInstance();
 
     private final ObservableList<Horse> horses = store.getHorses();
 
-    // Initialize the interface
+    
     @FXML
     private void initialize() {
 
@@ -93,7 +93,7 @@ public class HorseController {
                 "Other"
         );
 
-        // Owner and stall combo boxes use the real data
+        
         ownerCombo.setItems(store.getOwners());
         ownerCombo.setConverter(new StringConverter<Owner>() {
             @Override
@@ -139,14 +139,14 @@ public class HorseController {
         genderCol.setCellValueFactory(
                 new PropertyValueFactory<>("gender"));
 
-        // Show owner name and stall number instead of IDs
+        
         ownerCol.setCellValueFactory(cell -> new SimpleStringProperty(
                 store.ownerName(cell.getValue().getOwnerID())));
 
         stallCol.setCellValueFactory(cell -> new SimpleStringProperty(
                 store.stallNumber(cell.getValue().getStallID())));
 
-        // Search functionality
+        
         FilteredList<Horse> filteredHorses =
                 new FilteredList<>(horses, horse -> true);
 
@@ -175,7 +175,7 @@ public class HorseController {
         updateStatus();
     }
 
-    // CREATE: Add a horse
+    
     @FXML
     private void handleAdd() {
 
@@ -183,7 +183,7 @@ public class HorseController {
             return;
         }
 
-        // Stall capacity check
+        
         if (!store.hasFreeSpace(stallCombo.getValue())) {
 
             showAlert(Alert.AlertType.WARNING,
@@ -212,7 +212,7 @@ public class HorseController {
                 "Success", "Horse added successfully.");
     }
 
-    // Mouse Event: Select a horse
+    
     @FXML
     private void handleRowClick() {
 
@@ -239,7 +239,7 @@ public class HorseController {
                 store.findStall(selected.getStallID()).orElse(null));
     }
 
-    // UPDATE: Modify a horse
+    
     @FXML
     private void handleUpdate() {
 
@@ -258,7 +258,7 @@ public class HorseController {
             return;
         }
 
-        // Stall capacity check (only when moving to another stall)
+        
         Stall chosenStall = stallCombo.getValue();
         if (chosenStall.getStallID() != selected.getStallID()
                 && !store.hasFreeSpace(chosenStall)) {
@@ -291,7 +291,7 @@ public class HorseController {
                 "Success", "Horse updated successfully.");
     }
 
-    // DELETE: Remove a horse
+    
     @FXML
     private void handleDelete() {
 
@@ -328,7 +328,7 @@ public class HorseController {
         }
     }
 
-    // Clear the form
+    
     @FXML
     private void handleClear() {
 
@@ -344,13 +344,13 @@ public class HorseController {
         updateStatus();
     }
 
-    // Get selected gender
+    
     private String getGender() {
 
         return maleRadio.isSelected() ? "Male" : "Female";
     }
 
-    // Input validation
+    
     private boolean validateInput() {
 
         if (nameField.getText().trim().isEmpty()) {
@@ -424,14 +424,14 @@ public class HorseController {
         return true;
     }
 
-    // Update the status label
+    
     private void updateStatus() {
 
         statusLabel.setText(
                 "Total horses: " + horses.size());
     }
 
-    // Reusable alert method
+    
     private void showAlert(Alert.AlertType type,
                            String title, String message) {
 
@@ -443,7 +443,7 @@ public class HorseController {
         alert.showAndWait();
     }
 
-    // Navigation methods
+    
     @FXML
     private void goDashboard() {
         navigateTo("dashboard");
@@ -451,7 +451,7 @@ public class HorseController {
 
     @FXML
     private void goHorses() {
-        // Already on the Horses page
+        
     }
 
     @FXML

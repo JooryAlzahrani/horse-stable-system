@@ -15,7 +15,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 
 public class OwnerController {
 
-    // Form components
+    
     @FXML
     private TextField nameField;
 
@@ -34,7 +34,7 @@ public class OwnerController {
     @FXML
     private Label statusLabel;
 
-    // Table components
+    
     @FXML
     private TableView<Owner> ownerTable;
 
@@ -53,13 +53,13 @@ public class OwnerController {
     @FXML
     private TableColumn<Owner, String> addressCol;
 
-    // Shared data (kept between screens and saved to file)
+    
     private final DataStore store = DataStore.getInstance();
 
     private final ObservableList<Owner> owners = store.getOwners();
 
 
-    // Initialize the interface
+    
     @FXML
     private void initialize() {
 
@@ -78,7 +78,7 @@ public class OwnerController {
         addressCol.setCellValueFactory(
                 new PropertyValueFactory<>("address"));
 
-        // Search functionality
+        
         FilteredList<Owner> filteredOwners =
                 new FilteredList<>(owners, owner -> true);
 
@@ -107,7 +107,7 @@ public class OwnerController {
     }
 
 
-    // CREATE: Add an owner
+    
     @FXML
     private void handleAdd() {
 
@@ -132,7 +132,7 @@ public class OwnerController {
     }
 
 
-    // Mouse Event: Select an owner
+    
     @FXML
     private void handleRowClick() {
 
@@ -150,7 +150,7 @@ public class OwnerController {
     }
 
 
-    // UPDATE: Modify an owner
+    
     @FXML
     private void handleUpdate() {
 
@@ -188,7 +188,7 @@ public class OwnerController {
     }
 
 
-    // DELETE: Remove an owner
+    
     @FXML
     private void handleDelete() {
 
@@ -203,7 +203,7 @@ public class OwnerController {
             return;
         }
 
-        // An owner who still has horses cannot be deleted
+        
         long horseCount = store.horsesOfOwner(selected.getOwnerId());
         if (horseCount > 0) {
 
@@ -238,7 +238,7 @@ public class OwnerController {
     }
 
 
-    // Clear the form
+    
     @FXML
     private void handleClear() {
 
@@ -253,7 +253,7 @@ public class OwnerController {
     }
 
 
-    // Input validation
+    
     private boolean validateInput() {
 
         if (nameField.getText().trim().isEmpty()) {
@@ -299,7 +299,7 @@ public class OwnerController {
     }
 
 
-    // Update the status label
+    
     private void updateStatus() {
 
         statusLabel.setText(
@@ -307,7 +307,7 @@ public class OwnerController {
     }
 
 
-    // Reusable alert method
+    
     private void showAlert(Alert.AlertType type,
                            String title, String message) {
 
@@ -320,7 +320,7 @@ public class OwnerController {
     }
 
 
-    // Navigation methods
+    
     @FXML
     private void goDashboard() {
         navigateTo("dashboard");
@@ -333,7 +333,7 @@ public class OwnerController {
 
     @FXML
     private void goOwners() {
-        // Already on the Owners page
+          
     }
 
     @FXML

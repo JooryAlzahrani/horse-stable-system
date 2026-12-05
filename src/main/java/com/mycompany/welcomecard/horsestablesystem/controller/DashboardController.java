@@ -35,7 +35,6 @@ public class DashboardController {
     private void initialize() {
         welcomeLabel.setText("Welcome back!");
 
-        // Statistics from the shared data
         DataStore store = DataStore.getInstance();
 
         horseCountLabel.setText(String.valueOf(store.getHorses().size()));
@@ -43,7 +42,6 @@ public class DashboardController {
         stallCountLabel.setText(String.valueOf(store.getStalls().size()));
         freeStallLabel.setText(String.valueOf(store.freeStallCount()));
 
-        // Last 5 horses added (highest IDs first)
         recentList.getItems().setAll(store.getHorses().stream()
                 .sorted(Comparator.comparingInt(Horse::getHorseID).reversed())
                 .limit(5)
@@ -83,7 +81,6 @@ public class DashboardController {
         navigateTo("login");
     }
 
-    // Shared navigation method
     private void navigateTo(String page) {
         try {
             App.setRoot(page);

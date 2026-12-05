@@ -66,10 +66,25 @@
                   <ComboBox fx:id="stallCombo" promptText="Select stall" GridPane.columnIndex="1" GridPane.rowIndex="5" maxWidth="Infinity" />
                   <HBox spacing="10.0" GridPane.columnSpan="2" GridPane.rowIndex="6">
                      <children>
-                        <Button fx:id="addButton" text="Add" onAction="#handleAdd" styleClass="primary-button" />
-                        <Button fx:id="updateButton" text="Update" onAction="#handleUpdate" styleClass="secondary-button" />
-                        <Button fx:id="deleteButton" text="Delete" onAction="#handleDelete" styleClass="danger-button" />
-                        <Button text="Clear" onAction="#handleClear" styleClass="secondary-button" />
+                        <Button fx:id="addButton" text="Add"
+        onAction="#handleAdd"
+        styleClass="primary-button"
+        style="-fx-padding: 10px 8px;" />
+
+<Button fx:id="updateButton" text="Update"
+        onAction="#handleUpdate"
+        styleClass="secondary-button"
+        style="-fx-padding: 10px 8px;" />
+
+<Button fx:id="deleteButton" text="Delete"
+        onAction="#handleDelete"
+        styleClass="danger-button"
+        style="-fx-padding: 10px 8px;" />
+
+<Button text="Clear"
+        onAction="#handleClear"
+        styleClass="secondary-button"
+        style="-fx-padding: 10px 8px;" />
                      </children>
                   </HBox>
                </children>

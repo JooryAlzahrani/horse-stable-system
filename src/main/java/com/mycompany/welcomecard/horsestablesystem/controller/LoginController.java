@@ -25,13 +25,13 @@ public class LoginController {
         String username = usernameField.getText().trim();
         String password = passwordField.getText();
 
-        // Validate empty fields
+        
         if (username.isEmpty() || password.isEmpty()) {
             errorLabel.setText("Please enter username and password.");
             return;
         }
 
-        // Validate login credentials
+        
         if (username.equals("admin") && password.equals("1234")) {
 
             errorLabel.setText("");
