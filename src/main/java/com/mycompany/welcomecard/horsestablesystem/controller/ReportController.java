@@ -23,8 +23,22 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextArea;
 import javafx.stage.FileChooser;
 
+/*
+ * Controller for the Reports window (reports.fxml).
+ *
+ * The user chooses a report from the ComboBox and the result is shown
+ * as text in the TextArea. The report can also be saved as a .txt file.
+ *
+ * All the reports are calculated from the shared DataStore using
+ * Stream API, Lambda expressions and Collectors (R3).
+ * Nothing is stored here: every report is built again from the current data,
+ * so it is always up to date.
+ */
 public class ReportController {
 
+    // ===== Report names =====
+    // Constants (static final) so the same text is used in the ComboBox
+    // and in the switch of buildReport(). If we change a name, we change it once.
     private static final String HORSES_PER_OWNER = "Horses per owner";
     private static final String HORSES_PER_BREED = "Horses per breed";
     private static final String STALL_OCCUPANCY = "Stall occupancy";
@@ -32,14 +46,23 @@ public class ReportController {
     private static final String GENDER_SUMMARY = "Horses by gender";
     private static final String SUMMARY = "Full summary";
 
+    // ===== Components from reports.fxml (linked by fx:id) =====
+
+    // List of the available reports
     @FXML
     private ComboBox<String> reportCombo;
 
+    // Where the report text is shown
     @FXML
     private TextArea reportArea;
 
+    // Shared data (same horses, owners and stalls as the other windows)
     private final DataStore store = DataStore.getInstance();
 
+    /*
+     * Runs automatically when the window opens.
+     * Fills the ComboBox and shows the full summary by default.
+     */
     @FXML
     private void initialize() {
 
@@ -52,7 +75,10 @@ public class ReportController {
                 GENDER_SUMMARY
         );
 
-        // Property Event: generate the report as soon as one is chosen
+        // PROPERTY EVENT (LAMBDA): a ChangeListener on the ComboBox value.
+        // When the user chooses another report, this lambda runs and
+        // builds the report at once (no need to press the Generate button).
+        // newValue = the report the user just chose.
         reportCombo.valueProperty().addListener(
                 (observable, oldValue, newValue) -> {
             if (newValue != null) {
@@ -60,12 +86,19 @@ public class ReportController {
             }
         });
 
+        // Choosing a value here also fires the listener above,
+        // so the summary appears as soon as the window opens
         reportCombo.setValue(SUMMARY);
     }
 
+    /*
+     * ACTION EVENT: "Generate" button.
+     * Builds the chosen report again (useful to refresh it).
+     */
     @FXML
     private void handleGenerate() {
 
+        // VALIDATION (R6): no report chosen -> show a warning and stop
         if (reportCombo.getValue() == null) {
             showAlert(Alert.AlertType.WARNING,
                     "Warning", "Please choose a report first.");
@@ -75,23 +108,32 @@ public class ReportController {
         reportArea.setText(buildReport(reportCombo.getValue()));
     }
 
-    // File Handling: save the current report as a text file
+    /*
+     * ACTION EVENT: "Export" button.
+     * FILE HANDLING (R4): saves the report shown on the screen as a .txt file
+     * in a place the user chooses.
+     */
     @FXML
     private void handleExport() {
 
+        // VALIDATION (R6): nothing to save
         if (reportArea.getText().isBlank()) {
             showAlert(Alert.AlertType.WARNING,
                     "Warning", "Generate a report first.");
             return;
         }
 
+        // FileChooser = the normal Windows "Save As" dialog
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Export Report");
+        // Show / save text files only
         chooser.getExtensionFilters().add(
                 new FileChooser.ExtensionFilter("Text files", "*.txt"));
+        // Suggested file name, e.g. "Horses_per_owner.txt"
         chooser.setInitialFileName(
                 reportCombo.getValue().replace(' ', '_') + ".txt");
 
+        // Open the dialog over the current window and wait for the user
         File file = chooser.showSaveDialog(
                 reportArea.getScene().getWindow());
 
@@ -99,6 +141,8 @@ public class ReportController {
             return; // user cancelled
         }
 
+        // try/catch: writing a file can fail (no permission, file is open...),
+        // so we catch the error and show a message instead of crashing
         try {
             Files.writeString(file.toPath(), reportArea.getText(),
                     StandardCharsets.UTF_8);
@@ -114,15 +158,22 @@ public class ReportController {
 
     // ---------- Reports (Stream API, Lambda and Collectors) ----------
 
+    /*
+     * Builds the full text of one report:
+     * a header (title + date and time) and then the report body.
+     * StringBuilder is used because we add many pieces of text together.
+     */
     private String buildReport(String type) {
 
         StringBuilder sb = new StringBuilder();
 
+        // Header: report title, current date/time and a line of "="
         sb.append("ROYAL STABLE - ").append(type.toUpperCase()).append('\n');
         sb.append("Generated: ").append(LocalDateTime.now().format(
                 DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))).append('\n');
         sb.append("=".repeat(50)).append("\n\n");
 
+        // switch: call the method of the chosen report
         switch (type) {
             case HORSES_PER_OWNER:
                 sb.append(horsesPerOwner());
@@ -146,25 +197,34 @@ public class ReportController {
         return sb.toString();
     }
 
+    /**
+     * REPORT 1 - Full summary: totals, capacity, average / oldest / youngest age.
+     */
     private String summary() {
 
         List<Horse> horses = store.getHorses();
 
+        // STREAM: average age of all horses
+        // (orElse(0) = if there are no horses, the average is 0)
         double averageAge = horses.stream()
                 .mapToInt(Horse::getAge)
                 .average()
                 .orElse(0);
 
+        // STREAM + LAMBDA: the oldest horse.
+        // max() with a Comparator by age, then map() turns the horse into text.
         String oldest = horses.stream()
                 .max(Comparator.comparingInt(Horse::getAge))
                 .map(h -> h.getName() + " (" + h.getAge() + " years)")
                 .orElse("—");
 
+        // Same idea with min(): the youngest horse
         String youngest = horses.stream()
                 .min(Comparator.comparingInt(Horse::getAge))
                 .map(h -> h.getName() + " (" + h.getAge() + " years)")
                 .orElse("—");
 
+        // STREAM: sum of the capacity of all stalls = how many horses the stable can hold
         int totalCapacity = store.getStalls().stream()
                 .mapToInt(Stall::getCapacity)
                 .sum();
@@ -180,9 +240,15 @@ public class ReportController {
                 + "Youngest horse:    " + youngest + '\n';
     }
 
+    /*
+     * REPORT 2 - Horses per owner: every owner with the number and names of their horses.
+     */
     private String horsesPerOwner() {
 
-        // ownerID -> list of horse names
+        // COLLECTORS: groupingBy puts the horses in groups by owner ID.
+        // mapping + toList keeps only the horse names in each group.
+        // TreeMap::new keeps the keys sorted.
+        // Result example: {1=[Najm, Barq], 2=[Reem]}
         Map<Integer, List<String>> byOwner = store.getHorses().stream()
                 .collect(Collectors.groupingBy(
                         Horse::getOwnerID,
@@ -193,6 +259,13 @@ public class ReportController {
             return "No owners yet.\n";
         }
 
+        // STREAM over the owners (not the horses), so an owner with
+        // no horses is still shown with 0.
+        // sorted() = alphabetical by owner name.
+        // LAMBDA in map(): builds one line of text for each owner.
+        // getOrDefault = empty list if the owner has no horses.
+        // %-25s = text in 25 spaces (to make columns), %2d = number.
+        // joining("\n") puts all the lines together, one per line.
         return store.getOwners().stream()
                 .sorted(Comparator.comparing(Owner::getName))
                 .map(owner -> {
@@ -206,8 +279,13 @@ public class ReportController {
                 .collect(Collectors.joining("\n")) + '\n';
     }
 
+    /*
+     * REPORT 3 - Horses per breed: how many horses of each breed, and the percentage.
+     */
     private String horsesPerBreed() {
 
+        // COLLECTORS: groupingBy breed + counting() = number of horses in each breed.
+        // Result example: {Arabian=2, Friesian=1}
         Map<String, Long> byBreed = store.getHorses().stream()
                 .collect(Collectors.groupingBy(
                         Horse::getBreed,
@@ -220,6 +298,9 @@ public class ReportController {
 
         long total = store.getHorses().size();
 
+        // STREAM over the map entries (key = breed, value = count).
+        // sorted(... reversed()) = the biggest breed first.
+        // LAMBDA in map(): one line with the breed, count and percent (%.0f%%).
         return byBreed.entrySet().stream()
                 .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
                 .map(e -> String.format("%-18s %3d   (%.0f%%)",
@@ -227,19 +308,29 @@ public class ReportController {
                 .collect(Collectors.joining("\n")) + '\n';
     }
 
+    /*
+     * REPORT 4 - Stall occupancy: for every stall, how many horses are inside,
+     * its state (EMPTY / AVAILABLE / FULL) and the horse names.
+     * Then the number of stalls in each location.
+     */
     private String stallOccupancy() {
 
         if (store.getStalls().isEmpty()) {
             return "No stalls yet.\n";
         }
 
-        // stallID -> names of horses inside
+        // COLLECTORS: groupingBy stall ID + mapping/joining
+        // = the names of the horses in each stall in one text.
+        // Result example: {1="Najm", 3="Reem, Barq"}
         Map<Integer, String> horsesByStall = store.getHorses().stream()
                 .collect(Collectors.groupingBy(
                         Horse::getStallID,
                         Collectors.mapping(Horse::getName,
                                 Collectors.joining(", "))));
 
+        // STREAM + LAMBDA: one line for every stall, sorted by stall number.
+        // The nested ternary (? :) decides the state:
+        //   0 horses -> EMPTY, horses >= capacity -> FULL, otherwise AVAILABLE.
         String table = store.getStalls().stream()
                 .sorted(Comparator.comparing(Stall::getStallNumber))
                 .map(s -> {
@@ -253,11 +344,12 @@ public class ReportController {
                 })
                 .collect(Collectors.joining("\n"));
 
-        // Stalls grouped by location
+        // COLLECTORS: groupingBy location + counting = number of stalls in each block
         Map<String, Long> perLocation = store.getStalls().stream()
                 .collect(Collectors.groupingBy(
                         Stall::getLocation, TreeMap::new, Collectors.counting()));
 
+        // Turn the map into lines like "Block A: 2 stall(s)"
         String locations = perLocation.entrySet().stream()
                 .map(e -> e.getKey() + ": " + e.getValue() + " stall(s)")
                 .collect(Collectors.joining("\n"));
@@ -265,8 +357,13 @@ public class ReportController {
         return table + "\n\nBy location:\n" + locations + '\n';
     }
 
+    /*
+     * REPORT 5 - Age statistics: average age of every breed,
+     * and how many horses are young (under 5) or adult (5+).
+     */
     private String ageStatistics() {
 
+        // COLLECTORS: groupingBy breed + averagingInt(age) = average age per breed
         Map<String, Double> averageByBreed = store.getHorses().stream()
                 .collect(Collectors.groupingBy(
                         Horse::getBreed,
@@ -281,7 +378,10 @@ public class ReportController {
                 .map(e -> String.format("%-18s average age %.1f", e.getKey(), e.getValue()))
                 .collect(Collectors.joining("\n"));
 
-        // Young (under 5) vs adult horses
+        // COLLECTORS: partitioningBy splits the horses into TWO groups
+        // using a PREDICATE lambda (age < 5):
+        //   true  -> young horses,  false -> adult horses
+        // counting() gives the number in each group.
         Map<Boolean, Long> young = store.getHorses().stream()
                 .collect(Collectors.partitioningBy(
                         h -> h.getAge() < 5, Collectors.counting()));
@@ -291,8 +391,13 @@ public class ReportController {
                 + "Adult horses (5+):      " + young.get(false) + '\n';
     }
 
+    /*
+     * REPORT 6 - Horses by gender: number and names of male and female horses.
+     */
     private String genderSummary() {
 
+        // COLLECTORS: groupingBy gender + mapping names to a list
+        // Result example: {Female=[Reem], Male=[Najm, Barq]}
         Map<String, List<String>> byGender = store.getHorses().stream()
                 .collect(Collectors.groupingBy(
                         Horse::getGender,
@@ -303,6 +408,7 @@ public class ReportController {
             return "No horses yet.\n";
         }
 
+        // One line per gender, e.g. "Male (2): Najm, Barq"
         return byGender.entrySet().stream()
                 .map(e -> e.getKey() + " (" + e.getValue().size() + "): "
                         + String.join(", ", e.getValue()))
@@ -311,6 +417,10 @@ public class ReportController {
 
     // ---------- Helpers ----------
 
+    /*
+     * ERROR HANDLING (R6): shows a message box (warning, error or information).
+     * One method used everywhere in this class, so we do not repeat the same code.
+     */
     private void showAlert(Alert.AlertType type, String title, String message) {
 
         Alert alert = new Alert(type);
@@ -319,6 +429,8 @@ public class ReportController {
         alert.setContentText(message);
         alert.showAndWait();
     }
+
+    // ===== Navigation (side menu buttons) =====
 
     @FXML
     private void goDashboard() {
@@ -350,6 +462,10 @@ public class ReportController {
         navigateTo("login");
     }
 
+    /**
+     * Opens another window by its FXML name (App.setRoot).
+     * If the FXML file cannot be loaded, show an error instead of crashing.
+     */
     private void navigateTo(String page) {
 
         try {
