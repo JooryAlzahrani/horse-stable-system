@@ -30,7 +30,7 @@ public class DashboardController {
 
     @FXML
     private ListView<String> recentList;
-
+// Initialize the dashboard and display stable statistics
     @FXML
     private void initialize() {
         welcomeLabel.setText("Welcome back!");
@@ -41,7 +41,8 @@ public class DashboardController {
         ownerCountLabel.setText(String.valueOf(store.getOwners().size()));
         stallCountLabel.setText(String.valueOf(store.getStalls().size()));
         freeStallLabel.setText(String.valueOf(store.freeStallCount()));
-
+        
+        // Display the five horses with the highest IDs
         recentList.getItems().setAll(store.getHorses().stream()
                 .sorted(Comparator.comparingInt(Horse::getHorseID).reversed())
                 .limit(5)
@@ -50,7 +51,7 @@ public class DashboardController {
                         + "  •  Owner: " + store.ownerName(h.getOwnerID()))
                 .collect(Collectors.toList()));
     }
-
+// Handle sidebar navigation
     @FXML
     private void goDashboard() {
         navigateTo("dashboard");
